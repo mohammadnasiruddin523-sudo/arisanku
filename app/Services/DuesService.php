@@ -1,0 +1,4 @@
+<?php
+namespace App\Services;
+use App\Models\{ArisanGroup,Due}; use Illuminate\Support\Facades\DB;
+class DuesService { public function generate(ArisanGroup $group,string $period):int { return DB::transaction(function()use($group,$period){$count=0;$date=now()->createFromFormat('Y-m-d',$period.'-01')->day(min($group->due_day,28));foreach($group->members()->wherePivot('status','active')->get() as $member){$due=Due::firstOrCreate(['arisan_group_id'=>$group->id,'member_profile_id'=>$member->id,'period'=>$period],['organization_id'=>$group->organization_id,'due_date'=>$date,'principal'=>$group->dues_amount,'admin_fee'=>$group->admin_fee,'penalty'=>0,'paid_amount'=>0,'status'=>'unpaid']);$count+=(int)$due->wasRecentlyCreated;}return $count;}); } public function applyLateFees():int {return Due::whereIn('status',['unpaid','late'])->whereDate('due_date','<',today())->get()->each(function($due){$due->update(['penalty'=>$due->group->late_fee,'status'=>'late']);})->count();} }

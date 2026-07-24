@@ -1,0 +1,8 @@
+@extends('layouts.app')
+@section('title','Laporan Keuangan')
+@section('content')
+<div class="page-title"><div><h1>Laporan Keuangan</h1><p>Rekap pemasukan, pengeluaran, dan saldo berbasis database.</p></div><div><button class="btn btn-outline-secondary" onclick="print()">Cetak</button> <button class="btn-teal" onclick="exportReport()">Ekspor CSV</button></div></div>
+<div class="row g-3 mb-3">@foreach([['Total Pemasukan',$income,'trending-up'],['Total Pengeluaran',$expense,'trending-down'],['Dana Pemenang',$winners,'trophy'],['Saldo Bersih',$income-$expense-$winners,'landmark']] as [$label,$value,$icon])<div class="col-6 col-lg-3"><div class="panel stat"><div class="stat-icon"><i data-lucide="{{$icon}}"></i></div><small>{{$label}}</small><strong>Rp {{number_format($value,0,',','.')}}</strong></div></div>@endforeach</div>
+<section class="panel"><div class="panel-head"><h2>Saldo per Kelompok</h2></div><div class="table-responsive"><table class="table" id="reportTable"><thead><tr><th>Kelompok</th><th>Pemasukan</th><th>Pengeluaran</th><th>Saldo Operasional</th></tr></thead><tbody>@foreach($groups as $group)<tr><td><b>{{$group->name}}</b></td><td>{{$group->income??0}}</td><td>{{$group->expenses_sum_amount??0}}</td><td>{{($group->income??0)-($group->expenses_sum_amount??0)}}</td></tr>@endforeach</tbody></table></div></section>
+@endsection
+@push('scripts')<script>function exportReport(){const rows=[...document.querySelectorAll('#reportTable tr')].map(r=>[...r.cells].map(c=>'"'+c.innerText.replaceAll('"','""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows],{type:'text/csv'}));a.download='laporan-arisanku.csv';a.click()}</script>@endpush

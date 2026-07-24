@@ -1,0 +1,4 @@
+<?php
+namespace App\Models;
+use Illuminate\Database\Eloquent\Model; use Illuminate\Database\Eloquent\SoftDeletes;
+class ArisanGroup extends Model { use SoftDeletes; protected $guarded=[]; protected function casts():array{return ['start_date'=>'date','dues_amount'=>'decimal:2','admin_fee'=>'decimal:2','late_fee'=>'decimal:2'];} public function organization(){return $this->belongsTo(Organization::class);} public function members(){return $this->belongsToMany(MemberProfile::class,'group_members')->withPivot(['joined_at','participant_number','status','left_at','notes'])->withTimestamps();} public function dues(){return $this->hasMany(Due::class);} public function payments(){return $this->hasMany(Payment::class);} public function expenses(){return $this->hasMany(Expense::class);} public function cycles(){return $this->hasMany(GroupCycle::class);} public function schedules(){return $this->hasMany(Schedule::class);} }

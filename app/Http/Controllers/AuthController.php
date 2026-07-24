@@ -1,0 +1,4 @@
+<?php
+namespace App\Http\Controllers;
+use Illuminate\Http\Request; use Illuminate\Support\Facades\Auth; use Illuminate\Validation\ValidationException;
+class AuthController extends Controller { public function show(){return view('auth.login');} public function login(Request $r){$data=$r->validate(['login'=>'required|string','password'=>'required|string','remember'=>'nullable|boolean']);$field=filter_var($data['login'],FILTER_VALIDATE_EMAIL)?'email':'username';if(!Auth::attempt([$field=>$data['login'],'password'=>$data['password'],'is_active'=>true],$r->boolean('remember')))throw ValidationException::withMessages(['login'=>'Email/username atau kata sandi tidak sesuai.']);$r->session()->regenerate();return redirect()->intended(route('dashboard'));} public function logout(Request $r){Auth::logout();$r->session()->invalidate();$r->session()->regenerateToken();return redirect()->route('login');} }
